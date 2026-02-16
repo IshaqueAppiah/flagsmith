@@ -2,7 +2,7 @@ import express from 'express';
 import dotenv from 'dotenv';
 import cors from 'cors';
 dotenv.config();
-import {getFeatures, createFeatureFlag} from './flagsmith.service.js'
+import {getFeatures, createFeatureFlag, updateFlag, deleteFlag} from './flagsmith.service.js'
 
 const app  = express()
 app.use(cors())
@@ -29,6 +29,31 @@ app.post('/api/create-feature', async (req, res) => {
     res.status(500).json({ error: err.message || String(err) });
   }
 });
+
+app.put('/api/features/:featureId', async (req, res)=>{
+    const {featureId}= req.params;
+    const {name, description, default_enabled}= req.body
+    try{
+        const updated = await updateFlag(name, description,default_enabled, featureId)
+        res.json(updated)
+    }
+    catch(error){
+        res.status(error.response?.status || 500).json(error.response?.data || { error: error.message });
+    }
+})
+
+app.delete('api/features/:featureId', async (req,res)=>{
+    const {featureId} = req.params;
+   try{
+     const delete_response = await deleteFlag(featureId)
+     res.json(delete_response)
+   }
+   catch(error){
+        res.status(error.response?.status || 500).json(error.response?.data || { error: error.message });
+ 
+   }
+
+})
 
 
 
